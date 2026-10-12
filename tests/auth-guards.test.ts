@@ -61,6 +61,7 @@ function makeRow(over: Partial<AppUserRow> = {}): AppUserRow {
     name: "Person",
     role: "scheduler",
     active: true,
+    domain_exempt: false,
     last_login: null,
     created_at: new Date(),
     updated_at: new Date(),
@@ -182,6 +183,70 @@ describe("getSessionUser", () => {
     const { getSessionUser } = await import("../lib/auth/guards");
     const user = await getSessionUser();
     expect(user?.uid).toBe("uid-1");
+  });
+
+  it("denies a non-domain email on a repeat sign-in too (not just the first)", async () => {
+    mockAll({
+      identity: { uid: "uid-1", email: "person@evil.com", email_verified: true },
+      dbUser: makeRow({ email: "person@evil.com" }),
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    expect(await getSessionUser()).toBeNull();
+    expect(await getSessionUser()).toBeNull(); // repeat call, still denied
+  });
+
+  // P6.8 — the whole point of the task: a returning invited user is resolved
+  // via getUserByUid (not bindInvite — the invite already bound on a PRIOR
+  // session) and must still be let in on domain_exempt alone. mockAll() in
+  // this file hard-codes bindInvite to return null, so this exercises the
+  // real "returning session" path, not the first-bind path (see
+  // tests/invite-binding.test.ts for that one).
+  it("P6.8: a returning invited user (domain_exempt: true, resolved via getUserByUid) is allowed even on a non-matching domain, with no re-bind", async () => {
+    const { getUserByUid, bindInvite } = mockAll({
+      identity: { uid: "real-uid", email: "invitee@evil.com", email_verified: true },
+      dbUser: makeRow({
+        uid: "real-uid",
+        email: "invitee@evil.com",
+        domain_exempt: true,
+      }),
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    const user = await getSessionUser();
+    expect(user?.uid).toBe("real-uid");
+    expect(getUserByUid).toHaveBeenCalledWith("real-uid");
+    expect(bindInvite).not.toHaveBeenCalled();
+  });
+
+  it("P6.8: domain_exempt: true does not rescue a deactivated row", async () => {
+    mockAll({
+      identity: { uid: "real-uid", email: "invitee@evil.com", email_verified: true },
+      dbUser: makeRow({ domain_exempt: true, active: false, email: "invitee@evil.com" }),
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    expect(await getSessionUser()).toBeNull();
+  });
+
+  it("P6.8: domain_exempt: true does not rescue a uid: null row", async () => {
+    mockAll({
+      identity: { uid: "real-uid", email: "invitee@evil.com", email_verified: true },
+      dbUser: makeRow({ domain_exempt: true, uid: null, email: "invitee@evil.com" }),
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    expect(await getSessionUser()).toBeNull();
+  });
+
+  it("P6.8: domain_exempt is moot for a UID with no app_users row at all (deny-unknown still wins)", async () => {
+    mockAll({
+      identity: { uid: "ghost", email: "ghost@evil.com", email_verified: false },
+      dbUser: null,
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    expect(await getSessionUser()).toBeNull();
   });
 });
 

@@ -43,7 +43,10 @@ export class ForbiddenError extends Error {
  *
  * Real path (spec §3): verify the session cookie → UID → look up `app_users` by
  * UID → role. Unknown or deactivated users are DENIED (return null); we never
- * auto-provision. An optional `ALLOWED_EMAIL_DOMAIN` adds a second gate.
+ * auto-provision. An optional `ALLOWED_EMAIL_DOMAIN` adds a second gate — except
+ * for a row with `domain_exempt: true` (P6.8: an admin-created invite is an
+ * explicit per-person vetting act, so an invited account is exempt from this
+ * second gate for the life of the account).
  *
  * Dev-bypass path: the stub session already carries the picked role, so no DB
  * lookup is needed (the local dev DB may have no `app_users` row for the stub).
@@ -82,7 +85,13 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   if (!row || !row.active || row.uid === null) return null; // deny unknown / deactivated
 
   const email = row.email ?? identity.email;
-  if (!emailDomainAllowed(email)) return null;
+  // P6.8: domain_exempt is a durable per-account fact set once at createInvite
+  // time, not a re-derived "is there a pending invite" check — bindInvite's
+  // `WHERE uid IS NULL` means the invite stops being pending the instant it
+  // binds, so re-deriving exemption from invite state would pass on first
+  // sign-in and then lock the same person out on their very next request. Do
+  // not "simplify" this back to that shape.
+  if (!row.domain_exempt && !emailDomainAllowed(email)) return null;
 
   return { uid: row.uid, role: row.role, email, name: row.name };
 }

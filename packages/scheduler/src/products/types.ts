@@ -244,6 +244,8 @@ export interface AppUserRow {
   name: string | null;
   role: UserRole;
   active: boolean;
+  /** P6.8: admin-invited accounts bypass the ALLOWED_EMAIL_DOMAIN second gate. */
+  domain_exempt: boolean;
   last_login: Date | null;
   created_at: Date;
   updated_at: Date;
