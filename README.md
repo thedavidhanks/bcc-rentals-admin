@@ -285,6 +285,8 @@ Zod at boot (the app refuses to start if a required one is missing — see
 | `GOOGLE_APPLICATION_CREDENTIALS` | — | **Local dev only.** On Cloud Run, leave unset and use the runtime SA's ADC. |
 | `ALLOWED_EMAIL_DOMAIN` | — | Optional guard layered on top of the `app_users` lookup (e.g. `bachmancc.org`). |
 | `AUTH_DEV_BYPASS` | — | `on`/`off`. Non-production only; shows a role picker instead of real sign-in. Always ignored in production. |
+| `GCP_RENTALS_ACCOUNT` | — | Google account for the admin ADC (`bcc-admin-adc.json`). Used only by `npm run gcp:logins`; not needed on Cloud Run. |
+| `GCP_VERTEX_ACCOUNT` | — | Google account for the default ADC (Claude Code on Vertex AI). Used only by `npm run gcp:logins`; not needed on Cloud Run. |
 
 ### Firebase credentials for local sign-in
 
@@ -304,6 +306,98 @@ tenant is `bcc-admin-staging`, real end-to-end sign-in works on `localhost` toda
 deploy. (The dev branch has zero `app_users` rows — only add one there if you repoint
 `DATABASE_URL` at dev.)
 
+### Renewing both Google logins — `npm run gcp:logins`
+
+This project needs two Google credentials, and the script
+[scripts/gcp/refresh-gcp-logins.sh](scripts/gcp/refresh-gcp-logins.sh) renews both of them
+while keeping both:
+
+| File in the gcloud config dir | Sign in as | Used for |
+| --- | --- | --- |
+| `application_default_credentials.json` | `GCP_VERTEX_ACCOUNT` | Google Vertex AI, which Claude Code uses |
+| `bcc-admin-adc.json` | `GCP_RENTALS_ACCOUNT` | `GOOGLE_APPLICATION_CREDENTIALS` (Firebase Admin and GCP). The credential impersonates `firebase-adminsdk-fbsvc@bcc-admin-staging`. |
+
+The script reads both account emails from `GCP_RENTALS_ACCOUNT` and `GCP_VERTEX_ACCOUNT` in
+`.env.local`. An exported environment variable takes precedence over `.env.local`. The script
+exits before changing anything if either variable is missing. Both emails live only in
+`.env.local`, never in tracked files.
+
+Run the script when either credential expires. Typical symptoms are Claude Code failing to
+reach Vertex AI, or local sign-in failing with an expired or invalid credential error.
+
+**You always run this script yourself.** gcloud in the container cannot open a browser.
+Instead, each sign-in prints a URL and waits for you to paste a verification code into the
+terminal. An agent's shell has no terminal input, so agents give you the command rather than
+running it. Open a VS Code terminal inside the container and run:
+
+```bash
+cd /workspaces/bcc-rentals-admin
+npm run gcp:logins
+```
+
+`npm run` needs this repo's `package.json`, so run it from the project root. From any other
+folder, run `bash /workspaces/bcc-rentals-admin/scripts/gcp/refresh-gcp-logins.sh` instead.
+
+The script runs four steps:
+
+1. It backs up `application_default_credentials.json` to a timestamped `.bak` file.
+2. It shows a banner that says **sign in as** the account in `GCP_RENTALS_ACCOUNT`, and waits
+   for Enter. gcloud then prints a sign-in URL. Open the URL in your browser and sign in as the
+   account in `GCP_RENTALS_ACCOUNT`. If the browser is already signed in to another Google
+   account, choose "Use another account". Copy the verification code that the page shows, and
+   paste it into the terminal.
+3. It moves the new credential to `bcc-admin-adc.json`. The previous admin credential is kept
+   as `bcc-admin-adc.json.bak`.
+4. It shows a banner that says **sign in as** the account in `GCP_VERTEX_ACCOUNT`, and waits
+   for Enter. Repeat the URL and verification-code steps, this time as the account in
+   `GCP_VERTEX_ACCOUNT`. This credential stays as the default ADC.
+
+A successful run ends with `Done.` followed by the paths of both credential files. The script
+checks the account after each sign-in. If you pick the wrong account, it restores the
+backed-up default ADC, stops, and tells you what to rerun.
+
+**Each devcontainer needs its own login.** This devcontainer keeps its gcloud config in its
+own Docker volume at `/home/node/.config/gcloud`. The `bcc-rentals-frontend` devcontainer uses
+a separate volume at the same path. A login in one container therefore does not renew the
+other, so run the script in each container that needs it.
+
+#### For the Claude Code agent in this devcontainer
+
+Never run `npm run gcp:logins` or `npm run gcp:adc` yourself. gcloud in this container waits
+for a verification code typed into the terminal, and your shell has no terminal input. When
+Dave asks you to renew the Google logins, or when a command fails with an expired Google
+credential (for example `invalid_grant` or `Reauthentication is needed`), give Dave the
+command instead:
+
+1. Give Dave these commands to run in a VS Code terminal inside this container:
+
+   ```bash
+   cd /workspaces/bcc-rentals-admin
+   npm run gcp:logins
+   ```
+
+2. Tell Dave the order of the two sign-ins. He signs in as the account in
+   `GCP_RENTALS_ACCOUNT` first and as the account in `GCP_VERTEX_ACCOUNT` second. For each
+   sign-in, he opens the printed URL, signs in, and pastes the verification code back into the
+   terminal.
+3. Tell Dave that a successful run ends with `Done.` followed by the paths of both credential
+   files.
+4. If Dave pastes an error from the script, explain it. Each error message names the step that
+   failed and what to rerun. The script has already restored the previous default ADC.
+
+Handle these special cases:
+
+- **Only the admin credential expired:** give Dave `npm run gcp:adc` instead. It renews only
+  `bcc-admin-adc.json` and never touches the `GCP_VERTEX_ACCOUNT` credential. Dave runs it the
+  same way.
+- **The other project:** these commands renew only this container's credentials. If the
+  `bcc-rentals-frontend` container also needs a login, remind Dave to run the script there too.
+- **Never print the credential files.** Do not `cat` or otherwise display
+  `application_default_credentials.json`, `bcc-admin-adc.json`, or their `.bak` copies.
+
+The same script lives in `bcc-rentals-frontend`, and the two copies must stay identical. Edit
+both copies together.
+
 ### Commands
 
 ```bash
@@ -314,6 +408,7 @@ npm run typecheck      # tsc --noEmit
 npm test               # vitest run
 npm run db:apply       # apply db/schema.sql to DATABASE_URL_DEV (dev branch)
 npm run gcp:adc        # refresh the local Firebase Admin credential
+npm run gcp:logins     # renew both Google logins (GCP_RENTALS_ACCOUNT, then GCP_VERTEX_ACCOUNT)
 ```
 
 ### Working on the schema
