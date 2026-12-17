@@ -10,6 +10,9 @@ build/
 coverage/
 .turbo/
 
+# agent scratch worktrees created by Claude Code
+.claude/worktrees/
+
 # typescript / next generated
 next-env.d.ts
 *.tsbuildinfo

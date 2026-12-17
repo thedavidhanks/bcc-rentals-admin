@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:apply": "node scripts/db/apply-schema.mjs",
-    "gcp:adc": "bash scripts/gcp/refresh-admin-adc.sh"
+    "gcp:adc": "bash scripts/gcp/refresh-admin-adc.sh",
+    "gcp:logins": "bash scripts/gcp/refresh-gcp-logins.sh"
   },
   "dependencies": {
     "@bcc/scheduler": "*",

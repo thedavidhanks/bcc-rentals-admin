@@ -152,7 +152,40 @@ npm test               # vitest run
 npm run db:apply       # apply db/schema.sql to DATABASE_URL_DEV (dev branch); refuses
                        # prod unless APPLY_TO_PROD=1. Never run against prod without go-ahead.
 npm run gcp:adc        # re-mint the local Firebase Admin credential (see below)
+npm run gcp:logins     # renew BOTH ADC files: gcp-admin → bcc-admin-adc.json, then dh55 → default
 ```
+
+### When Dave asks you to renew the Google logins — `npm run gcp:logins`
+
+[scripts/gcp/refresh-gcp-logins.sh](./scripts/gcp/refresh-gcp-logins.sh) renews both ADC files.
+It backs up the default ADC, logs in as the account in `GCP_RENTALS_ACCOUNT` with the same
+impersonation as `gcp:adc`, moves that file to `bcc-admin-adc.json`, and then logs in as the
+account in `GCP_VERTEX_ACCOUNT`. It verifies the account after each login and restores the
+backup on failure. The full procedure is in
+[README.md § Renewing both Google logins](./README.md#renewing-both-google-logins--npm-run-gcplogins).
+Both account emails live in `.env.local`, never in tracked files.
+
+**Dave always runs this script himself. Never run it, or `npm run gcp:adc`, yourself.** gcloud
+in this container cannot open a browser, so each sign-in waits for a verification code typed
+into the terminal, and your shell has no terminal input. When Dave asks you to renew the
+logins, or when a command fails with an expired Google credential (for example `invalid_grant`
+or `Reauthentication is needed`), follow these rules:
+
+1. Give Dave these commands to run in a VS Code terminal inside this container:
+   `cd /workspaces/bcc-rentals-admin` and then `npm run gcp:logins`.
+2. Tell Dave the order of the two sign-ins. He signs in as the account in
+   `GCP_RENTALS_ACCOUNT` first and as the account in `GCP_VERTEX_ACCOUNT` second. For each
+   one, he opens the printed URL, signs in, and pastes the verification code back into the
+   terminal.
+3. Tell Dave that a successful run ends with `Done.` and the paths of both credential files.
+4. If Dave pastes an error, explain it. Each error names the failed step and what to rerun.
+5. If only the admin credential expired, give Dave `npm run gcp:adc` instead. It never touches
+   the `GCP_VERTEX_ACCOUNT` credential.
+6. This container's gcloud config is its own Docker volume. If the `bcc-rentals-frontend`
+   container also needs a login, remind Dave to run the script there too.
+7. Never print the contents of any credential file or its `.bak` copies.
+
+An identical copy of the script lives in `bcc-rentals-frontend`. Edit both copies together.
 
 ### Refreshing the local Firebase Admin credential — `npm run gcp:adc`
 
