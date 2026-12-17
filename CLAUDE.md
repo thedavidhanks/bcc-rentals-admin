@@ -15,7 +15,7 @@ is unchanged by anything here.
   [issues](https://github.com/thedavidhanks/bcc-rentals-admin/issues) — the task tracker since
   **2026-10-05**. Issue titles keep their plan-ID prefix (`P11.5 — …`), so plan IDs stay greppable.
 - **Roadmap:** [docs/roadmap.md](./docs/roadmap.md) — what each phase is *for*, in plain
-  English, plus "Where the system is today". Owned by the `update-roadmap` skill. **Not** a
+  English, plus "Where the system is today". Owned by `github-workflow:update-roadmap`. **Not** a
   status table and **not** an archive.
 - **Archive / agent notes:** [docs/EXECUTION_PLAN.md](./docs/EXECUTION_PLAN.md) — the
   completed-task → commit archive, agent-wave working notes, open questions, unfiled findings.
@@ -228,24 +228,27 @@ installed, so a misfire leaves the working credential in place. `.env.local` is 
 
 ## Working style
 
-- **Delegate to agents by default.** Custom agents available: `code-writer`
-  (branch → test-engineer → stop), `test-engineer`, `code-improvement-advisor`,
-  `graphic-designer`. Reserve `main` for decisions, wiring, and anything touching the
-  shared production DB or deployment.
-- **Agent model:** use **full versioned model IDs** in agent frontmatter — bare aliases 404 on
-  this Vertex deployment. Verified 2026-09-02: `claude-sonnet-5` and `claude-opus-5` **work**;
-  bare `claude-sonnet`, bare `claude-opus`, and the Agent-tool enum `sonnet` (it resolves to
-  `claude-sonnet-4-5@20250929`) all fail instantly with `model_not_found`. All six agents in
-  `~/.claude/agents/` were corrected on 2026-09-02 — `code-writer`/`test-engineer`/
-  `general-worker`/`graphic-designer` to `claude-sonnet-5`, `work-distributor`/
-  `code-improvement-advisor` to `claude-opus-5` — so they launch cleanly with **no** per-call
-  `model:` override. Two gotchas: **agent definitions are cached at session start**, so editing
-  a pin needs a session restart before it takes effect; and `code-writer` spawns `test-engineer`
-  internally, so a `model:` override on the parent does **not** rescue a broken child pin. When
-  in doubt, smoke-test with a one-line "reply OK" agent before launching a long wave.
+- **Delegate to agents by default.** The agents now ship with the **`github-workflow` plugin**,
+  not this repo: `code-writer` (branch → test-engineer → stop), `test-engineer`,
+  `code-improvement-advisor`, `ui-ux-front-end-test-engineer`, `general-worker`,
+  `work-distributor`. Reserve `main` for decisions, wiring, and anything touching the shared
+  production DB or deployment. (`graphic-designer` was never in `.claude/agents/` and is not in
+  the plugin — the board's `Owner: graphic-designer` means a human design pass.)
+- **Agent model:** the plugin's agents use the bare `opus` / `sonnet` aliases, which this
+  Vertex deployment cannot resolve on its own — so `.claude/settings.json` maps them with
+  `ANTHROPIC_DEFAULT_OPUS_MODEL=claude-opus-5-5` and
+  `ANTHROPIC_DEFAULT_SONNET_MODEL=claude-sonnet-5`. Don't remove either. Verified 2026-09-02:
+  `claude-sonnet-5` and `claude-opus-5` **work** as full IDs; bare `claude-sonnet`, bare
+  `claude-opus`, and the Agent-tool enum `sonnet` (it resolves to `claude-sonnet-4-5@20250929`)
+  all fail instantly with `model_not_found` — so never pass a bare alias as a per-call `model:`
+  override. Two gotchas: **agent definitions are cached at session start**, so a plugin update
+  or a settings change needs a session restart before it takes effect; and `code-writer` spawns
+  `test-engineer` internally, so a `model:` override on the parent does **not** rescue a broken
+  child pin. When in doubt, smoke-test with a one-line "reply OK" agent before launching a long
+  wave.
 - **Branches reach `master` through a pull request, merged by a human.** The permission guard
   denies both `git merge` and `gh pr merge` to agents. Agents build/verify on a branch and
-  stop; the `open-pull-request` skill opens the PR with `Closes #<N>` in its body (so the merge
+  stop; `github-workflow:open-pull-request` opens the PR with `Closes #<N>` in its body (so the merge
   closes the issue and flips the board to `Done`); a human reads the diff and merges.
 - **Resume from the board, not a file:**
   `gh issue list --repo thedavidhanks/bcc-rentals-admin --state open`. The `Status` field
@@ -254,19 +257,38 @@ installed, so a misfire leaves the working credential in place. `.env.local` is 
 
 ### Skills — one job each, no overlap
 
+Most of the workflow comes from the **`github-workflow` plugin**
+([thedavidhanks/github-workflows](https://github.com/thedavidhanks/github-workflows)), enabled
+for this repo in `.claude/settings.json`. Its skills are project-agnostic and are namespaced
+`github-workflow:<name>`; everything BCC-specific — board, phases, checks and their caveats,
+secrets, PII, human-only paths, deploy commands, labels, agent rails — lives in
+[.claude/github-workflow.md](./.claude/github-workflow.md), which takes precedence over this
+file. **Change a project fact there, not in a copy of a skill.**
+
 | Want to… | Skill | Writes |
 | --- | --- | --- |
-| know where the project stands / what's next | `project-status` | nothing (read-only) |
-| file a bug, finding, or new task | `create-github-issue` | a GitHub issue |
-| turn an issue into an agent work order | `next-task-prompt` | `docs/prompts/*.md` |
-| ship a finished branch | `open-pull-request` | a PR; calls `update-roadmap` |
-| sync the phase plan with GitHub | `update-roadmap` | `docs/roadmap.md` only |
-| record work that just merged | `update-plan` | the issue, the board, `docs/LOG.md`, the archive |
+| know where the project stands | `github-workflow:project-status` | nothing (read-only) |
+| know only what to work on next | `github-workflow:next-issue` | nothing (read-only) |
+| file a bug, finding, or new task | `github-workflow:create-github-issue` | a GitHub issue |
+| turn an issue into an agent work order | `next-task-prompt` *(local)* | `docs/prompts/*.md` |
+| ship a finished branch | `github-workflow:open-pull-request` | a PR; calls `update-roadmap` + `update-architecture` |
+| sync the phase plan with GitHub | `github-workflow:update-roadmap` | `docs/roadmap.md` only |
+| sync the C4 / sequence diagrams | `github-workflow:update-architecture` | `docs/architecture.md` only |
+| record work that just merged | `update-plan` *(local)* | the issue, the board, `docs/LOG.md`, the archive |
 
-`project-status` is the single definition of "what's next" — `next-task-prompt` and
-`update-plan` defer to its §5 rather than re-deriving it. `update-roadmap` is the only writer
-of `docs/roadmap.md`. `update-plan` is the only writer of `docs/LOG.md` and the archive, and it
-runs **after** a human merge, never before.
+`next-issue` is the single definition of "what's next" — `project-status` §5,
+`next-task-prompt`, and `update-plan` all defer to it rather than re-deriving it.
+`update-roadmap` is the only writer of `docs/roadmap.md`. `update-plan` and `next-task-prompt`
+stay **local** because the plugin has no equivalent: nothing in it writes `docs/LOG.md`, the
+`docs/EXECUTION_PLAN.md` archive, or a work-order file. `update-plan` runs **after** a human
+merge, never before.
+
+The plugin also installs a `PreToolUse` hook that **denies `gh pr create`** until
+`update-roadmap` and `update-architecture` have checked their pages at the branch's current
+`HEAD`. Running `github-workflow:open-pull-request` satisfies both; a hand-rolled `gh pr create`
+will be blocked until they run. `docs/architecture.md` does not exist yet, so every PR reports
+"No architecture page yet" until it is drafted or
+`.claude/github-workflow.md` sets **Architecture page: none**.
 
 ## Storefront reference files (per spec — repo now available, not vendored here)
 
