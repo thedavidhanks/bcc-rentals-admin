@@ -1,7 +1,7 @@
 ---
 name: update-plan
-description: Record work that has landed on master — verify it really merged, close its issue, correct the board's Status/Phase/Owner fields, append the dated entry to docs/LOG.md, and add the archive row to docs/EXECUTION_PLAN.md. Use after a merge, or when the board and reality have drifted. For "what's next" or "where are we" use project-status instead; for docs/roadmap.md use update-roadmap.
-allowed-tools: Bash(gh *), Bash(git *), Read, Edit, Skill(project-status), Skill(update-roadmap)
+description: Record work that has landed on master — verify it really merged, close its issue, correct the board's Status/Phase/Owner fields, append the dated entry to docs/LOG.md, and add the archive row to docs/EXECUTION_PLAN.md. Use after a merge, or when the board and reality have drifted. For "what's next" or "where are we" use github-workflow:project-status instead; for docs/roadmap.md use github-workflow:update-roadmap.
+allowed-tools: Bash(gh *), Bash(git *), Read, Edit, Skill(github-workflow:project-status), Skill(github-workflow:update-roadmap)
 ---
 
 # Record landed work
@@ -14,15 +14,27 @@ merges, when there is a merge SHA to record.
 | Job | Skill |
 | --- | --- |
 | Close the issue, fix board fields, write [LOG.md](../../../docs/LOG.md) + the archive | **this skill** |
-| Report status, recommend the next issue | [project-status](../project-status/SKILL.md) |
-| Edit [docs/roadmap.md](../../../docs/roadmap.md) | [update-roadmap](../update-roadmap/SKILL.md) |
+| Report status | `github-workflow:project-status` |
+| Recommend the next issue | `github-workflow:next-issue` |
+| Edit [docs/roadmap.md](../../../docs/roadmap.md) | `github-workflow:update-roadmap` |
+| Edit `docs/architecture.md` | `github-workflow:update-architecture` |
 | Turn an issue into an agent work order | [next-task-prompt](../next-task-prompt/SKILL.md) |
-| Open the pull request in the first place | [open-pull-request](../open-pull-request/SKILL.md) |
+| File a new issue | `github-workflow:create-github-issue` |
+| Open the pull request in the first place | `github-workflow:open-pull-request` |
+
+The `github-workflow:*` skills come from the
+[github-workflow plugin](https://github.com/thedavidhanks/github-workflows);
+this repo's specifics reach them through
+[.claude/github-workflow.md](../../github-workflow.md). This skill and
+`next-task-prompt` are the two that stay local, because the plugin has
+no equivalent: nothing in it writes `docs/LOG.md`, the
+`docs/EXECUTION_PLAN.md` archive, or a work-order file.
 
 If the developer asks **"what's next?"** or **"where are we?"** with no
-landed work to record, this is the wrong skill — run `project-status`.
-Don't answer it here; two skills recommending a next issue from two
-copies of the rule is how they drift apart.
+landed work to record, this is the wrong skill — run
+`github-workflow:project-status`. Don't answer it here; two skills
+recommending a next issue from two copies of the rule is how they drift
+apart.
 
 Open work lives on **[Project #4](https://github.com/users/thedavidhanks/projects/4)**
 and the [issues](https://github.com/thedavidhanks/bcc-rentals-admin/issues)
@@ -118,12 +130,11 @@ Fix any field that now disagrees with reality: a `Blocked` issue whose
 dependency just closed becomes `Ready`; an issue whose branch merged
 becomes `Done`; a newly auto-added issue gets its `Phase` and `Owner`.
 The eligibility rule — what makes an issue genuinely `Ready` — is
-defined once, in
-[project-status §5](../project-status/SKILL.md). Apply it; don't
-restate it here.
+defined once, in the plugin's `github-workflow:next-issue` skill. Apply
+it; don't restate it here.
 
 This is field hygiene, not a recommendation. Fixing the fields is what
-makes `project-status`'s recommendation trustworthy later.
+makes `github-workflow:next-issue`'s recommendation trustworthy later.
 
 ### 4. Record what happened in the log (`docs/LOG.md`)
 
@@ -160,10 +171,12 @@ operational lesson that cost real time), or `## Unfiled minor findings`
 (a small real finding, or removing one you just filed as an issue).
 
 Do **not** recreate a per-task status table there, and do **not** edit
-`docs/roadmap.md` — if a whole phase just completed or the plan
-changed shape, run [update-roadmap](../update-roadmap/SKILL.md), which
-will tell you the edit has to ride on the next feature branch rather
-than go up alone.
+`docs/roadmap.md` or `docs/architecture.md` — if a whole phase just
+completed or the plan changed shape, run
+`github-workflow:update-roadmap` (and
+`github-workflow:update-architecture` if a part of the system was added,
+removed, or changed state), which will tell you the edit has to ride on
+the next feature branch rather than go up alone.
 
 ### 6. Report
 
@@ -176,8 +189,9 @@ Report concisely in chat, not just in the files:
   `.claude/worktrees/` directories) — flag it, don't silently run
   destructive git operations.
 
-For the recommended next task, say "run `project-status`" or run it as
-a skill. Don't recompute it here.
+For the recommended next task, say "run `github-workflow:project-status`"
+(or `github-workflow:next-issue` for just the recommendation) or run it
+as a skill. Don't recompute it here.
 
 ## Guardrails
 

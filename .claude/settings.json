@@ -4,7 +4,16 @@
     "CLAUDE_CODE_USE_VERTEX": "1",
     "ANTHROPIC_VERTEX_PROJECT_ID": "rice-tti-pocs",
     "CLOUD_ML_REGION": "global",
-    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5"
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "claude-opus-5-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "claude-sonnet-5"
+  },
+  "extraKnownMarketplaces": {
+    "github-workflows": {
+      "source": { "source": "github", "repo": "thedavidhanks/github-workflows" }
+    }
+  },
+  "enabledPlugins": {
+    "github-workflow@github-workflows": true
   },
   "permissions": {
     "allow": [

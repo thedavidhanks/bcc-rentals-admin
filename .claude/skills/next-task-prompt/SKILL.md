@@ -52,9 +52,10 @@ Board fields (`Status`, `Priority`, `Phase`, `Owner`) come from the project — 
 - **User named a task** (`/next-task-prompt P11.8`, "write the prompt for the calendar work") →
   find it with `gh issue list --search "P11.8 in:title"`. Confirm its dependencies are closed;
   if not, say so and ask whether to proceed anyway.
-- **User didn't name one** → apply the eligibility and ranking rules in
-  [project-status §5](../project-status/SKILL.md), which is where they are defined; don't
-  restate or re-derive them here.
+- **User didn't name one** → apply the eligibility and ranking rules in the plugin's
+  `github-workflow:next-issue` skill, which is where they are defined; don't restate or
+  re-derive them here. (`github-workflow:project-status` uses the same rules in §5 of its
+  report.)
   - If the top candidates are genuinely close in value, or the top one has `Owner: human`
     (deploy / shared-prod-DB work isn't delegable), use `AskUserQuestion` to offer 2–4 with a
     one-line why each. Otherwise just pick, and state why in your report.
@@ -114,13 +115,16 @@ can actually violate, don't paste the whole list):
 - **Isolation:** launch each `code-writer` with `isolation: "worktree"`; symlink `node_modules`
   from the primary tree rather than `npm install`; worktrees have **no `.env.local`**, so a failing
   `next build` there is an env artifact, not a defect — never copy `.env.local` into one.
-- **Model:** the agents in `~/.claude/agents/` are already pinned to full versioned IDs — launch
-  with **no** `model:` override.
+- **Model:** the agents ship with the
+  [github-workflow plugin](https://github.com/thedavidhanks/github-workflows) and use the
+  `opus` / `sonnet` aliases, which `.claude/settings.json` maps to the full versioned Vertex
+  IDs (`ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL`). Launch with **no**
+  `model:` override; a bare alias passed straight to the Agent tool still 404s.
 - **Stop before merging to `master`** — both `git merge` and `gh pr merge` are human-gated,
   for agents too. Build and verify on a branch, then stop. Do not close the issue, change its
   board `Status`, or edit `docs/LOG.md` / `docs/roadmap.md`. A human reviews, the
-  `open-pull-request` skill opens the pull request with `Closes #<N>` in its body, a human
-  merges, then `update-plan` records it.
+  `github-workflow:open-pull-request` skill opens the pull request with `Closes #<N>` in its
+  body, a human merges, then `update-plan` records it.
 - End with an explicit **"Do not start <adjacent task IDs>"** so the wave stays scoped.
 
 Write in the voice of the existing orders: second person, imperative, bold on the parts that bite,
