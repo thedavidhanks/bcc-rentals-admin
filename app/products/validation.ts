@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { AvailableHours, ItemType, PricingUnit } from "@/lib/repositories/types";
+import type { AvailableHours, ItemType, PricingUnit } from "@bcc/scheduler/products/types";
 
 // Pure validation/parsing helpers for the Products admin (execution-plan P6.4,
 // spec §4/§6/§7). Deliberately NOT "use server" and NOT importing "server-only"

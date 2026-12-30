@@ -1,7 +1,11 @@
 import "server-only";
 
 import { buildSet, executor, type Queryable } from "./shared";
-import type { CategoryInsert, CategoryRow, CategoryUpdate } from "./types";
+import type {
+  CategoryInsert,
+  CategoryRow,
+  CategoryUpdate,
+} from "@bcc/scheduler/products/types";
 
 // Repository for the shared `categories` table (spec §4). Admin-managed browse
 // categories (unique slug, name, sort_order).

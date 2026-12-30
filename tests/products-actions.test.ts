@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ItemRow } from "../lib/repositories/types";
+import type { ItemRow } from "@bcc/scheduler/products/types";
 
 // P6.4 — products server-action tests (app/products/actions.ts). Mirrors
 // tests/users-actions.test.ts: mock the guard, withTransaction, the repo fns,

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AppUserRow } from "../lib/repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 
 // P11.3 — self-service profile server-action tests (app/profile/actions.ts).
 // Mirrors tests/users-actions.test.ts: mock the guard, withTransaction, the

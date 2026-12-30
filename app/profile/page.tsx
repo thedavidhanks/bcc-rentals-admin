@@ -1,6 +1,6 @@
 import { requireScheduler } from "@/lib/auth/guards";
 import type { SessionUser } from "@/lib/auth/types";
-import type { AppUserRow } from "@/lib/repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 
 import { ProfileManager, type ProfileView } from "./profile-manager";
 

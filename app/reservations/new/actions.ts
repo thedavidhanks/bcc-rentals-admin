@@ -12,8 +12,8 @@ import { listItems } from "@/lib/repositories/items";
 import { createReservationSeries } from "@/lib/repositories/reservation-series";
 import { writeAuditLog } from "@/lib/repositories/audit-log";
 import { scheduler } from "@/lib/scheduler/client";
-import { GroupBookingConflictError, SchedulerError } from "@/lib/scheduler/errors";
-import type { BookingGroupInput } from "@/lib/scheduler/types";
+import { GroupBookingConflictError, SchedulerError } from "@bcc/scheduler/scheduler/errors";
+import type { BookingGroupInput } from "@bcc/scheduler/scheduler/types";
 import {
   expandRecurrence,
   MAX_OCCURRENCES,

@@ -14,8 +14,8 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { scheduler } from "@/lib/scheduler/client";
-import { SchedulerConflictError, SchedulerError } from "@/lib/scheduler/errors";
-import type { ReservationStatus } from "@/lib/scheduler/types";
+import { SchedulerConflictError, SchedulerError } from "@bcc/scheduler/scheduler/errors";
+import type { ReservationStatus } from "@bcc/scheduler/scheduler/types";
 
 type ReservationRow = {
   id: string;
