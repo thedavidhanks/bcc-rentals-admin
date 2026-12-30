@@ -38,7 +38,15 @@ export default async function PricesPage({
   let loadError: string | null = null;
   try {
     const rows = await loadItems();
-    items = rows.map((i) => ({ id: i.id, slug: i.slug, name: i.name, active: i.active }));
+    // pricing_unit rides along so the client can label every rate with its unit
+    // ("$25.00/hr" vs "$25.00/event") — display only (P11.8).
+    items = rows.map((i) => ({
+      id: i.id,
+      slug: i.slug,
+      name: i.name,
+      active: i.active,
+      pricingUnit: i.pricing_unit,
+    }));
   } catch {
     loadError = "Could not load the product catalog. Check the database connection.";
   }
