@@ -121,7 +121,7 @@ Four projects under one `bachmancc.org` organization, one per app and
 environment, each with a least-privilege runtime identity and a budget.
 The structure is built; what remains is optional tidying.
 
-### P11 — Polish and first-use fixes
+### P11 — Polish and first-use fixes (complete)
 
 The things that only show up once someone actually uses the app:
 navigation that matches permissions, a logout that is findable, a
