@@ -1,9 +1,10 @@
 import { z } from "zod";
 
 // P9.2: extracted into the shared @bcc/scheduler package (was admin
-// lib/scheduler/types.ts; lib/scheduler/types.ts is now a re-export shim).
-// TODO(P9): consolidate — adapted from storefront lib/scheduler/types.ts; P9.3/P9.4
-// reconcile the two shapes behind this single module.
+// lib/scheduler/types.ts). P9.3 deleted that re-export shim — admin consumers
+// now import @bcc/scheduler/scheduler/types directly.
+// TODO(P9): consolidate — adapted from storefront lib/scheduler/types.ts; P9.4
+// reconciles the two shapes behind this single module.
 // Admin differences: reservations default to status 'block' (staff holds, not paid
 // storefront bookings), carry optional group_id/series_id, and bufferMinutes is an
 // optional override (the engine defaults to the item's buffer_minutes column).

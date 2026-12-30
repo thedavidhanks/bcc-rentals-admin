@@ -1,7 +1,7 @@
 import "server-only";
 
 import { executor, type Queryable } from "./shared";
-import type { CategoryRow, ItemRow } from "./types";
+import type { CategoryRow, ItemRow } from "@bcc/scheduler/products/types";
 
 // Repository for the shared `item_categories` join (spec §4). Many-to-many
 // between items and categories; composite PK (item_id, category_id).

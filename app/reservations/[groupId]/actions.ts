@@ -19,8 +19,8 @@ import {
   updateReservationContact,
 } from "@/lib/repositories/reservations";
 import { scheduler } from "@/lib/scheduler/client";
-import { GroupBookingConflictError, SchedulerError } from "@/lib/scheduler/errors";
-import type { BookingGroupInput } from "@/lib/scheduler/types";
+import { GroupBookingConflictError, SchedulerError } from "@bcc/scheduler/scheduler/errors";
+import type { BookingGroupInput } from "@bcc/scheduler/scheduler/types";
 
 import {
   contactSchema,

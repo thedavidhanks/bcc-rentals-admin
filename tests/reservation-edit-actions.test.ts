@@ -172,7 +172,7 @@ vi.mock("@/lib/scheduler/client", () => ({ scheduler: { createBooking } }));
 vi.mock("next/cache", () => ({ revalidatePath }));
 vi.mock("next/navigation", () => ({ redirect }));
 
-import { GroupBookingConflictError } from "@/lib/scheduler/errors";
+import { GroupBookingConflictError } from "@bcc/scheduler/scheduler/errors";
 import type { EditReservationState } from "@/app/reservations/[groupId]/types";
 
 // -------------------------------------------------------------------------

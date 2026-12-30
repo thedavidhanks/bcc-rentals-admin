@@ -1,7 +1,11 @@
 import "server-only";
 
 import { buildSet, executor, type Queryable } from "./shared";
-import type { ItemPriceInsert, ItemPriceRow, ItemPriceUpdate } from "./types";
+import type {
+  ItemPriceInsert,
+  ItemPriceRow,
+  ItemPriceUpdate,
+} from "@bcc/scheduler/products/types";
 
 // Repository for the shared `item_prices` table (spec §4/§6). Money is integer
 // cents. Times are Eastern minutes-since-midnight (0–1440), both-or-neither.

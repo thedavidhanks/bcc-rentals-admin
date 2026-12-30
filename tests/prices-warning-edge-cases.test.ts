@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { ItemPriceRow } from "../lib/repositories/types";
+import type { ItemPriceRow } from "@bcc/scheduler/products/types";
 
 // P6.3 — supplemental stress tests for app/prices/actions.ts, verifying:
 //   1. The warning path performs ZERO transaction/DB-write activity (not just

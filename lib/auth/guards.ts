@@ -7,7 +7,7 @@ import { env } from "../env";
 import { withTransaction } from "../db";
 import { bindInvite, getUserByUid } from "../repositories/app-users";
 import { writeAuditLog } from "../repositories/audit-log";
-import type { AppUserRow } from "../repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 import { SESSION_COOKIE_NAME } from "./constants";
 import { verifySession } from "./session";
 import type { SessionIdentity, SessionUser } from "./types";

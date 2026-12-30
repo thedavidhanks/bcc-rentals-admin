@@ -7,7 +7,7 @@ import type {
   AppUserInviteInsert,
   AppUserRow,
   UserRole,
-} from "./types";
+} from "@bcc/scheduler/products/types";
 
 // Repository for the admin-owned `app_users` table (spec §5). The Firebase UID
 // is the durable account id; `role` is the canonical permission store. Authorize

@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import type { PricingUnit } from "@bcc/scheduler/products/types";
+
 import {
   findBaseRow,
   formatCentsToDollars,
   formatDaysOfWeek,
   formatHourWindow,
   formatMinutesOfDay,
+  formatPricingUnitSuffix,
   hasBaseRow,
   isBaseRow,
   parseDollarsToCents,
@@ -60,6 +63,31 @@ describe("formatCentsToDollars", () => {
     expect(formatCentsToDollars(0)).toBe("0.00");
     expect(formatCentsToDollars(1234)).toBe("12.34");
     expect(formatCentsToDollars(5)).toBe("0.05");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Pricing unit suffix (P11.8) — display only, one suffix per items.pricing_unit
+// ---------------------------------------------------------------------------
+describe("formatPricingUnitSuffix", () => {
+  it("returns a suffix for each pricing unit", () => {
+    expect(formatPricingUnitSuffix("hour")).toBe("/hr");
+    expect(formatPricingUnitSuffix("day")).toBe("/day");
+    expect(formatPricingUnitSuffix("event")).toBe("/event");
+  });
+
+  it("composes with formatCentsToDollars into a labeled rate", () => {
+    expect(`$${formatCentsToDollars(2500)}${formatPricingUnitSuffix("hour")}`).toBe("$25.00/hr");
+    expect(`$${formatCentsToDollars(2500)}${formatPricingUnitSuffix("day")}`).toBe("$25.00/day");
+    expect(`$${formatCentsToDollars(12050)}${formatPricingUnitSuffix("event")}`).toBe(
+      "$120.50/event",
+    );
+  });
+
+  it("degrades to no suffix for an unrecognized unit", () => {
+    // Defensive: a pricing_unit outside the enum should render the bare amount
+    // rather than "$25.00undefined".
+    expect(formatPricingUnitSuffix("week" as PricingUnit)).toBe("");
   });
 });
 
