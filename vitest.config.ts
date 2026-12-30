@@ -16,8 +16,9 @@ export default defineConfig({
           new URL("./tests/stubs/server-only.ts", import.meta.url),
         ),
       },
-      // Mirror tsconfig's `@bcc/scheduler` paths so the P9.2 shims resolve the
-      // shared package to its in-tree TypeScript sources under Node/vitest.
+      // Mirror tsconfig's `@bcc/scheduler` paths so the shared package resolves
+      // to its in-tree TypeScript sources under Node/vitest (P9.3: app, lib and
+      // tests import these subpaths directly — the P9.2 shims are gone).
       {
         find: /^@bcc\/scheduler$/,
         replacement: fileURLToPath(

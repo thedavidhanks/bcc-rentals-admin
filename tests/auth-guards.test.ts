@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionIdentity } from "../lib/auth/types";
-import type { AppUserRow } from "../lib/repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 
 // Guards depend on next/headers (cookies), next/navigation (redirect),
 // lib/auth/session (verifySession), lib/repositories/app-users (getUserByUid),

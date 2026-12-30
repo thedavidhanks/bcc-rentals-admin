@@ -1,7 +1,11 @@
 import "server-only";
 
 import { buildSet, executor, type Queryable } from "./shared";
-import type { ItemInsert, ItemRow, ItemUpdate } from "./types";
+import type {
+  ItemInsert,
+  ItemRow,
+  ItemUpdate,
+} from "@bcc/scheduler/products/types";
 
 // Repository for the shared `items` table (spec §4). Deactivate-don't-delete:
 // updates set `updated_at = now()`; "deletion" is `active = false`.

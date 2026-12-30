@@ -11,7 +11,7 @@ vi.mock("@/lib/db", () => ({
 }));
 
 import { scheduler } from "@/lib/scheduler/client";
-import { GroupBookingConflictError, SchedulerError } from "@/lib/scheduler/errors";
+import { GroupBookingConflictError, SchedulerError } from "@bcc/scheduler/scheduler/errors";
 
 const rows = <T>(...r: T[]) => ({ rows: r });
 

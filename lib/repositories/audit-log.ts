@@ -1,7 +1,10 @@
 import "server-only";
 
 import { executor, type Queryable } from "./shared";
-import type { AuditLogInsert, AuditLogRow } from "./types";
+import type {
+  AuditLogInsert,
+  AuditLogRow,
+} from "@bcc/scheduler/products/types";
 
 // Writer for the admin-owned `admin_audit_log` table (spec §5, P3.2). CALL ON
 // EVERY MUTATION. Records who (actor_uid/email), what (action), on which entity

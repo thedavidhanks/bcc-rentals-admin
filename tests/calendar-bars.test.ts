@@ -10,7 +10,7 @@ import {
   type CalendarBar,
   type CalendarBarItem,
 } from "../lib/calendar/bars";
-import type { ReservationRow, ReservationStatus } from "../lib/repositories/types";
+import type { ReservationRow, ReservationStatus } from "@bcc/scheduler/products/types";
 
 let nextId = 1;
 

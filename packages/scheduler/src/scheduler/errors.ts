@@ -1,8 +1,9 @@
 import "server-only";
 
 // P9.2: extracted into the shared @bcc/scheduler package (was admin
-// lib/scheduler/errors.ts; lib/scheduler/errors.ts is now a re-export shim).
-// TODO(P9): consolidate — P9.3/P9.4 reconcile this against the storefront's
+// lib/scheduler/errors.ts). P9.3 deleted that re-export shim — admin consumers
+// now import @bcc/scheduler/scheduler/errors directly.
+// TODO(P9): consolidate — P9.4 reconciles this against the storefront's
 // lib/scheduler/errors.ts so both apps throw the identical error taxonomy.
 
 /** Base error for all scheduler failures. */

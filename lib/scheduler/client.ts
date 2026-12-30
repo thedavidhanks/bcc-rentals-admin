@@ -6,7 +6,7 @@ import {
   SchedulerConflictError,
   SchedulerError,
   type BookingFailure,
-} from "./errors";
+} from "@bcc/scheduler/scheduler/errors";
 import {
   createBookingInputSchema,
   createReservationInputSchema,
@@ -18,7 +18,7 @@ import {
   type GetAvailabilityInput,
   type Reservation,
   type ReservationStatus,
-} from "./types";
+} from "@bcc/scheduler/scheduler/types";
 
 // TODO(P9): consolidate — the single-item race-safe write is copied from the
 // storefront's lib/scheduler/client.ts (createReservation). The multi-item /
