@@ -39,6 +39,11 @@ export function middleware(request: NextRequest): NextResponse {
 export const config = {
   // Guard pages only. `/api/*` routes enforce access in-handler via the guards
   // (and /api/auth/session must stay reachable to set the cookie). Skip Next
-  // internals and static assets.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  // internals and static assets. The icon files (app/icon.svg, app/apple-icon.png)
+  // must load without a session, or the login page has no tab icon and iOS, which
+  // fetches the touch icon without cookies, gets the login page instead. They are
+  // anchored with `$` so no page that merely starts with "/icon" escapes the gate.
+  matcher: [
+    "/((?!api|_next/static|_next/image|favicon.ico|icon\\.svg$|apple-icon\\.png$).*)",
+  ],
 };
