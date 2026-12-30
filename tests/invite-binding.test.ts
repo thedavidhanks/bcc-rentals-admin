@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionIdentity } from "../lib/auth/types";
-import type { AppUserRow } from "../lib/repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 
 // P6.6 — invite-binding security matrix for getSessionUser (lib/auth/guards.ts).
 // Mirrors tests/auth-guards.test.ts: vi.doMock of next/headers, next/navigation,

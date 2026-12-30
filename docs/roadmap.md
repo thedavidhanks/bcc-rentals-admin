@@ -113,8 +113,9 @@ proposed change, and only a reviewed change that passed them can become
 
 The scheduler and product rules exist in both this app and the
 storefront. One copy, shared as `@bcc/scheduler`, so a fix to the
-booking rules cannot land in one app and be missed in the other. The
-package exists; both apps still need to consume it.
+booking rules cannot land in one app and be missed in the other. This
+app uses the package directly. The storefront is a separate repository
+and cannot install it yet; how it will is still to be decided.
 
 ### P10 — GCP organization
 
@@ -122,7 +123,7 @@ Four projects under one `bachmancc.org` organization, one per app and
 environment, each with a least-privilege runtime identity and a budget.
 The structure is built; what remains is optional tidying.
 
-### P11 — Polish and first-use fixes
+### P11 — Polish and first-use fixes (complete)
 
 The things that only show up once someone actually uses the app:
 navigation that matches permissions, a logout that is findable, a

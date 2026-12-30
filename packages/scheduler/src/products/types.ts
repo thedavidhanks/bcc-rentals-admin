@@ -11,9 +11,10 @@
 //   • reservation start_at/end_at are real instants (timestamptz → JS Date).
 
 // P9.2: extracted into the shared @bcc/scheduler package as products/types (was
-// admin lib/repositories/types.ts; lib/repositories/types.ts is now a re-export
-// shim). This file currently also carries the ADMIN-OWNED shapes (reservation_
-// groups, reservation_series, app_users, admin_audit_log) that moved with it.
+// admin lib/repositories/types.ts). P9.3 deleted that re-export shim — admin
+// consumers now import @bcc/scheduler/products/types directly. This file
+// currently also carries the ADMIN-OWNED shapes (reservation_groups,
+// reservation_series, app_users, admin_audit_log) that moved with it.
 // TODO(P9): consolidate — the SHARED-table shapes (ItemRow, ItemPriceRow,
 // CategoryRow, ItemCategoryRow, ReservationRow, AvailableHours) mirror the
 // storefront's lib/products/types.ts + seed-products.mjs row shapes; P9.3/P9.4

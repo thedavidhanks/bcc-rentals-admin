@@ -43,5 +43,12 @@
     "source=gcloud-config-${devcontainerId},target=/home/node/.config/gcloud,type=volume",
     "source=gh-config-${devcontainerId},target=/home/node/.config/gh,type=volume"
   ],
-  "postCreateCommand": "sudo chown -R node:node /home/node/.claude /home/node/.config/gcloud /home/node/.config/gh; [ -n \"$GIT_USER_NAME\" ] && git config --global user.name \"$GIT_USER_NAME\"; [ -n \"$GIT_USER_EMAIL\" ] && git config --global user.email \"$GIT_USER_EMAIL\"; true"
+  "postCreateCommand": "sudo chown -R node:node /home/node/.claude /home/node/.config/gcloud /home/node/.config/gh; [ -n \"$GIT_USER_NAME\" ] && git config --global user.name \"$GIT_USER_NAME\"; [ -n \"$GIT_USER_EMAIL\" ] && git config --global user.email \"$GIT_USER_EMAIL\"; true",
+  // Route git's github.com credentials through the gh CLI, whose token lives on the
+  // persisted gh-config volume. Without this, git falls back to the VS Code Dev
+  // Containers credential helper, which hard-pins an ephemeral
+  // /tmp/vscode-remote-containers-<uuid>.js + .vscode-server/bin/<sha>/node pair --
+  // both of which go stale and make git prompt for a username/password.
+  // Runs on create and on every container start; a no-op until `gh auth login` has run.
+  "postStartCommand": "gh auth status >/dev/null 2>&1 && gh auth setup-git || true"
 }

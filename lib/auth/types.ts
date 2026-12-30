@@ -2,7 +2,7 @@
 // client sign-in UI. Types only (erased at build) so this is safe to import from
 // any runtime; it deliberately does NOT `import "server-only"`.
 
-import type { UserRole } from "../repositories/types";
+import type { UserRole } from "@bcc/scheduler/products/types";
 
 // Re-export the canonical role union so auth callers don't reach into the
 // repository layer for it.

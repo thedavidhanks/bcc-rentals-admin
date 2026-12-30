@@ -2,7 +2,8 @@
 // no DB/secrets — so it's unit-testable and importable anywhere.
 //
 // P9.2: extracted into the shared @bcc/scheduler package (was admin
-// lib/scheduler/policy.ts; lib/scheduler/policy.ts is now a re-export shim).
+// lib/scheduler/policy.ts). P9.3 deleted that re-export shim — admin consumers
+// now import @bcc/scheduler/scheduler/policy directly.
 // TODO(P9): consolidate — mirrors storefront lib/scheduler/policy.ts. Adapted to the
 // admin's `items` column shape (pricing_unit / lead_hours / horizon_days /
 // available_hours) rather than the storefront's mapped Product type, and adds

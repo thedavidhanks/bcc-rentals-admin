@@ -1,7 +1,10 @@
 import "server-only";
 
 import { buildSet, executor, type Queryable } from "./shared";
-import type { ReservationContactUpdate, ReservationRow } from "./types";
+import type {
+  ReservationContactUpdate,
+  ReservationRow,
+} from "@bcc/scheduler/products/types";
 
 // Repository for the shared `reservations` table (spec §4/§8).
 //

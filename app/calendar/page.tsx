@@ -28,7 +28,7 @@ import {
   type WeekRange,
 } from "@/lib/calendar/week";
 import { formatDays } from "@/lib/scheduler/recurrence";
-import type { ReservationRow, ReservationStatus } from "@/lib/repositories/types";
+import type { ReservationRow, ReservationStatus } from "@bcc/scheduler/products/types";
 
 import { FilterFlyout, type FilterFlyoutItem } from "./filter-flyout";
 import styles from "./page.module.css";

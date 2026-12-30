@@ -14,7 +14,7 @@ import {
   listPricesForItem,
   updatePrice,
 } from "@/lib/repositories/item-prices";
-import type { ItemPriceRow } from "@/lib/repositories/types";
+import type { ItemPriceRow } from "@bcc/scheduler/products/types";
 import {
   parseDollarsToCents,
   validateDaysOfWeek,

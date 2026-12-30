@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AppUserRow } from "../lib/repositories/types";
+import type { AppUserRow } from "@bcc/scheduler/products/types";
 
 // P6.6 — user-management server-action tests (app/users/actions.ts). Mirrors
 // tests/add-reservation-action.test.ts: mock the guard, withTransaction, the repo
