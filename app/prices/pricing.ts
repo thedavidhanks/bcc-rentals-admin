@@ -11,6 +11,12 @@
 //   • days_of_week is smallint[] 0=Sun..6=Sat, null = every day;
 //   • start_minute/end_minute are Eastern minutes-since-midnight (0–1440),
 //     both null or both set, end > start.
+//
+// The only import here is a TYPE (PricingUnit) from the shared @bcc/scheduler
+// package, which erases at compile time — the module stays runtime-dependency
+// free.
+
+import type { PricingUnit } from "@bcc/scheduler/products/types";
 
 /** Minimal shape needed to reason about a price row's day/time scope. */
 export interface PriceScope {
@@ -52,6 +58,29 @@ export function formatCentsToDollars(cents: number): string {
   const whole = Math.floor(abs / 100);
   const frac = String(abs % 100).padStart(2, "0");
   return `${sign}${whole}.${frac}`;
+}
+
+// ---------------------------------------------------------------------------
+// Pricing unit (items.pricing_unit, spec §4) — display suffix only
+// ---------------------------------------------------------------------------
+
+// Display-only (P11.8): a rate shown bare ("$25") doesn't say whether it is an
+// hourly room rate or a flat event fee. These suffixes label the amount; they
+// never touch how price_cents is parsed, stored, or compared.
+const PRICING_UNIT_SUFFIXES: Record<PricingUnit, string> = {
+  hour: "/hr",
+  day: "/day",
+  event: "/event",
+};
+
+/**
+ * Display suffix for an item's pricing unit — "/hr", "/day" or "/event" —
+ * appended to a formatted dollars amount (e.g. "$25.00/hr"). Returns "" for an
+ * unrecognized unit so an unexpected DB value degrades to today's bare amount
+ * rather than rendering "undefined".
+ */
+export function formatPricingUnitSuffix(unit: PricingUnit): string {
+  return PRICING_UNIT_SUFFIXES[unit] ?? "";
 }
 
 // ---------------------------------------------------------------------------

@@ -4,11 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, type ChangeEvent } from "react";
 
+import type { PricingUnit } from "@bcc/scheduler/products/types";
+
 import { createPriceAction, deletePriceAction, updatePriceAction } from "./actions";
 import {
   formatCentsToDollars,
   formatDaysOfWeek,
   formatHourWindow,
+  formatPricingUnitSuffix,
 } from "./pricing";
 import { initialPriceActionState, type PriceActionState } from "./state";
 import styles from "./page.module.css";
@@ -27,6 +30,8 @@ export interface ItemOption {
   slug: string;
   name: string;
   active: boolean;
+  /** items.pricing_unit — labels every rate shown for this item (P11.8). */
+  pricingUnit: PricingUnit;
 }
 
 export interface PriceRowView {
@@ -140,6 +145,7 @@ export function PricesManager({
               <PriceRow
                 row={baseRow}
                 itemId={selectedItem.id}
+                pricingUnit={selectedItem.pricingUnit}
                 editing={editingId === baseRow.id}
                 onToggleEdit={() =>
                   setEditingId(editingId === baseRow.id ? null : baseRow.id)
@@ -167,6 +173,7 @@ export function PricesManager({
                     <PriceRow
                       row={row}
                       itemId={selectedItem.id}
+                      pricingUnit={selectedItem.pricingUnit}
                       editing={editingId === row.id}
                       onToggleEdit={() => setEditingId(editingId === row.id ? null : row.id)}
                       updateAction={updateAction}
@@ -196,7 +203,10 @@ export function PricesManager({
             ) : null}
             <form action={createAction} className={styles.form}>
               <input type="hidden" name="itemId" value={selectedItem.id} />
-              <PriceFields fieldErrors={createState.fieldErrors} />
+              <PriceFields
+                pricingUnit={selectedItem.pricingUnit}
+                fieldErrors={createState.fieldErrors}
+              />
               <button type="submit" className={styles.primaryBtn} disabled={createPending}>
                 {createPending ? "Adding…" : "Add price row"}
               </button>
@@ -216,6 +226,7 @@ export function PricesManager({
 function PriceRow({
   row,
   itemId,
+  pricingUnit,
   editing,
   onToggleEdit,
   updateAction,
@@ -227,6 +238,7 @@ function PriceRow({
 }: {
   row: PriceRowView;
   itemId: string;
+  pricingUnit: PricingUnit;
   editing: boolean;
   onToggleEdit: () => void;
   updateAction: (formData: FormData) => void;
@@ -238,11 +250,14 @@ function PriceRow({
 }) {
   const updateResultIsMine = updateState.priceId === row.id && updateState.status !== "idle";
   const deleteResultIsMine = deleteState.priceId === row.id && deleteState.status !== "idle";
+  // "$25.00/hr" — the unit comes from the item, so the base row and every
+  // override carry the same suffix (P11.8). Display only.
+  const amountLabel = `$${formatCentsToDollars(row.priceCents)}${formatPricingUnitSuffix(pricingUnit)}`;
 
   return (
     <div className={styles.priceRow}>
       <div className={styles.priceSummary}>
-        <span className={styles.priceAmount}>${formatCentsToDollars(row.priceCents)}</span>
+        <span className={styles.priceAmount}>{amountLabel}</span>
         {row.isBase ? <span className={`${styles.badge} ${styles.badgeBase}`}>base</span> : null}
         <span className={styles.priceMeta}>
           {formatDaysOfWeek(row.daysOfWeek)} · {formatHourWindow(row.startMinute, row.endMinute)} ·
@@ -299,6 +314,7 @@ function PriceRow({
           <input type="hidden" name="itemId" value={itemId} />
           <input type="hidden" name="confirmed" value={confirmUpdate ? "true" : "false"} />
           <PriceFields
+            pricingUnit={pricingUnit}
             defaults={{
               price: formatCentsToDollars(row.priceCents),
               priority: row.priority,
@@ -323,9 +339,11 @@ function PriceRow({
 // ---------------------------------------------------------------------------
 
 function PriceFields({
+  pricingUnit,
   defaults,
   fieldErrors,
 }: {
+  pricingUnit: PricingUnit;
   defaults?: {
     price?: string;
     priority?: number;
@@ -343,7 +361,7 @@ function PriceFields({
   return (
     <div className={styles.fieldsGrid}>
       <label className={styles.field}>
-        <span>Price ($)</span>
+        <span>Price (${formatPricingUnitSuffix(pricingUnit)})</span>
         <input
           type="text"
           inputMode="decimal"
