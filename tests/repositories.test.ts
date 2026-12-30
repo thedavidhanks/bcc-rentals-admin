@@ -249,6 +249,20 @@ describe("app_users repository", () => {
     expect(calls[0].values?.[1]).toBe("person@example.org");
   });
 
+  // P6.8: upsertUser is the bootstrap-admin path, not the invite path — it must
+  // never set domain_exempt, so a bootstrap row keeps the schema's
+  // DEFAULT false (domain-enforced). Only createInvite marks a row exempt.
+  it("upsertUser does not set domain_exempt (bootstrap rows stay domain-enforced via the column default)", async () => {
+    const { client, calls } = makeClient({ rows: [{ id: "u1" }] });
+    await upsertUser({ uid: "abc", email: "admin@example.org", role: "admin" }, client);
+    const sql = norm(calls[0].text);
+    // domain_exempt legitimately appears in the shared RETURNING column list
+    // (USER_COLUMNS) — what must NOT happen is upsertUser writing to it, via
+    // either the INSERT column list or the ON CONFLICT ... SET clause.
+    const beforeReturning = sql.split("RETURNING")[0];
+    expect(beforeReturning).not.toMatch(/domain_exempt/);
+  });
+
   it("countActiveAdmins parses the count", async () => {
     const { client } = makeClient({ rows: [{ count: 2 }] });
     expect(await countActiveAdmins(client)).toBe(2);

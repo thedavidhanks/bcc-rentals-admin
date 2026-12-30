@@ -60,6 +60,9 @@ function boundRow(over: Partial<AppUserRow> = {}): AppUserRow {
     name: "Invitee",
     role: "scheduler",
     active: true,
+    // P6.8: createInvite sets domain_exempt=true on every invite row, so a
+    // just-bound row carries it through by default here.
+    domain_exempt: true,
     last_login: new Date(),
     created_at: new Date(),
     updated_at: new Date(),
@@ -75,6 +78,8 @@ function activeRow(over: Partial<AppUserRow> = {}): AppUserRow {
     name: "Existing",
     role: "admin",
     active: true,
+    // Not invite-created (e.g. the bootstrap-admin path) — domain-enforced.
+    domain_exempt: false,
     last_login: null,
     created_at: new Date(),
     updated_at: new Date(),
@@ -137,15 +142,35 @@ describe("getSessionUser — invite binding (P6.6)", () => {
     expect(user?.uid).toBe("real-uid");
   });
 
-  it("domain gate is re-applied to the bound email: disallowed domain → null", async () => {
+  // P6.8 rewrite of the old "domain gate is re-applied to the bound email:
+  // disallowed domain → null" case. That assertion pinned the pre-P6.8 bug: an
+  // invitee at a non-domain address bound, then was immediately denied by the
+  // domain gate. Under the fix, every invite row carries domain_exempt: true,
+  // so a bound non-domain invitee is now let in — split into two cases so
+  // coverage goes up rather than down (the old assertion's real intent, "a
+  // non-exempt non-domain address is still denied," is preserved below).
+  it("P6.8: an invited non-domain address (bound row carries domain_exempt: true) is allowed", async () => {
     const { bindInvite } = mockAll({
       identity: { uid: "real-uid", email: "invitee@evil.com", email_verified: true },
       dbUser: null,
-      boundRow: boundRow({ email: "invitee@evil.com" }),
+      boundRow: boundRow({ email: "invitee@evil.com", domain_exempt: true }),
       allowedDomain: "bachmancc.org",
     });
     const { getSessionUser } = await import("../lib/auth/guards");
-    // The invite did bind, but the domain gate still denies the session.
+    const user = await getSessionUser();
+    expect(user?.uid).toBe("real-uid");
+    expect(bindInvite).toHaveBeenCalledTimes(1);
+  });
+
+  it("P6.8: a non-domain address on a row with domain_exempt: false is still denied", async () => {
+    const { bindInvite } = mockAll({
+      identity: { uid: "real-uid", email: "invitee@evil.com", email_verified: true },
+      dbUser: null,
+      boundRow: boundRow({ email: "invitee@evil.com", domain_exempt: false }),
+      allowedDomain: "bachmancc.org",
+    });
+    const { getSessionUser } = await import("../lib/auth/guards");
+    // The invite did bind, but the domain gate still denies a non-exempt row.
     expect(await getSessionUser()).toBeNull();
     expect(bindInvite).toHaveBeenCalledTimes(1);
   });

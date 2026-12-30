@@ -18,7 +18,7 @@ reordered, or rescoped) or when a phase ships — not as issues close.
 An issue opening or closing inside a phase is status, and status lives
 on GitHub.
 
-## Where the system is today (2026-11-10)
+## Where the system is today (2026-12-30)
 
 Bachman Community Center staff sign in to the admin app with a Google
 account or an email and password, and the app checks their Firebase
@@ -32,14 +32,16 @@ product and category management, user management with invite-by-email,
 and a self-service profile page. Every mutation writes an
 `admin_audit_log` row.
 
-It runs on a developer's machine only. **Nothing is deployed yet** —
-there is no Cloud Run service for this app; the GCP projects, service
-accounts and secrets that will host it exist and are empty. A change
-now reaches `master` only as a reviewed pull request whose tests
-passed, and the path that carries `master` to Cloud Run is built and
-waiting for that first deploy.
+It runs on Cloud Run in `bcc-admin-prod`, at its
+[`run.app` address](https://bcc-rentals-admin-305395393303.us-east1.run.app);
+`admin.bachmancc.org` is not mapped yet. A change reaches `master` only
+as a reviewed pull request whose tests passed, and every merge to
+`master` then deploys to production by itself. There is no staging copy.
+What is left before staff rely on it is the domain, signing in against
+the deployed app, and the production smoke test.
 The app reads and writes the storefront's live Neon Postgres database,
-so catalog, price and reservation edits made locally are already real.
+so catalog, price and reservation edits are real wherever they are
+made, including from a developer's machine.
 
 The booking rules, the role guards and the pure calendar logic are
 covered by a unit-test suite that runs clean, as do `npm run lint` and

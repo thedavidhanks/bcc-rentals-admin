@@ -63,6 +63,7 @@ function inviteRow(over: Record<string, unknown> = {}) {
     name: "Person",
     role: "scheduler",
     active: false,
+    domain_exempt: true,
     last_login: null,
     created_at: new Date(),
     updated_at: new Date(),
@@ -108,9 +109,29 @@ describe("createInvite", () => {
     // Second query is the INSERT.
     const insertSql = norm(calls[1].text);
     expect(insertSql).toContain("INSERT INTO app_users");
-    expect(insertSql).toContain("VALUES (NULL, $1, $2, $3, false, now(), now())");
+    expect(insertSql).toContain("VALUES (NULL, $1, $2, $3, false, true, now(), now())");
     // Email is lower-cased before binding ($1); name ($2); role ($3).
     expect(calls[1].values).toEqual(["new@bachmancc.org", "New Person", "scheduler"]);
+  });
+
+  it("P6.8: the created invite row carries domain_exempt: true", async () => {
+    // domain_exempt is a literal `true` baked into the INSERT, not a bound
+    // parameter — assert it on the returned row (what callers actually see)
+    // as well as the SQL literal (what's not a caller-controlled parameter).
+    const created = inviteRow({ email: "new@bachmancc.org", domain_exempt: true });
+    const { client, calls } = makeClient([{ rows: [] }, { rows: [created] }]);
+
+    const result = await createInvite(
+      { email: "new@bachmancc.org", name: "New Person", role: "scheduler" },
+      client,
+    );
+    expect(result.domain_exempt).toBe(true);
+
+    const insertSql = norm(calls[1].text);
+    expect(insertSql).toContain("domain_exempt");
+    expect(insertSql).toContain("VALUES (NULL, $1, $2, $3, false, true, now(), now())");
+    // Only 3 bound params — domain_exempt is never caller-controlled.
+    expect(calls[1].values).toHaveLength(3);
   });
 
   it("defaults name to null when omitted", async () => {

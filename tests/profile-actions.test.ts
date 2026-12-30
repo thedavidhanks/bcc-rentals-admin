@@ -63,6 +63,7 @@ function row(over: Partial<AppUserRow> = {}): AppUserRow {
     name: "Old Name",
     role: "scheduler",
     active: true,
+    domain_exempt: false,
     last_login: null,
     created_at: new Date(),
     updated_at: new Date(),

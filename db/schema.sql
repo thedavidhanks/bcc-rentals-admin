@@ -101,3 +101,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS app_users_uid_key
 -- At most one OPEN invite (uid IS NULL) per email address, case-insensitively.
 CREATE UNIQUE INDEX IF NOT EXISTS app_users_pending_email_key
   ON app_users (lower(email)) WHERE uid IS NULL;
+
+-- P6.8: an admin-created invite is an explicit, per-person vetting act, so an
+-- invited account is exempt from the ALLOWED_EMAIL_DOMAIN second gate (spec §11)
+-- for the life of the account — not just at the instant the invite binds.
+-- Defaults to false: a row created by any other path (the one-time bootstrap
+-- admin insert, a future provisioning path) stays domain-enforced.
+ALTER TABLE app_users ADD COLUMN IF NOT EXISTS domain_exempt boolean NOT NULL DEFAULT false;

@@ -15,7 +15,7 @@ import type {
 // auto-provisioning). Deactivate rather than delete.
 
 const USER_COLUMNS = `
-  id, uid, email, name, role, active, last_login, created_at, updated_at
+  id, uid, email, name, role, active, domain_exempt, last_login, created_at, updated_at
 `;
 
 /** The authorization lookup: verified UID → account row (or null = deny). */
@@ -196,9 +196,12 @@ export async function createInvite(
   if (existing) throw new InviteAlreadyExistsError(email);
 
   try {
+    // domain_exempt is a literal `true`, not a parameter: an admin-created
+    // invite is an explicit per-person vetting act (P6.8), and this value must
+    // never become caller-controlled.
     const { rows } = await executor(client).query<AppUserRow>(
-      `INSERT INTO app_users (uid, email, name, role, active, created_at, updated_at)
-       VALUES (NULL, $1, $2, $3, false, now(), now())
+      `INSERT INTO app_users (uid, email, name, role, active, domain_exempt, created_at, updated_at)
+       VALUES (NULL, $1, $2, $3, false, true, now(), now())
        RETURNING ${USER_COLUMNS}`,
       [email, input.name ?? null, input.role],
     );
