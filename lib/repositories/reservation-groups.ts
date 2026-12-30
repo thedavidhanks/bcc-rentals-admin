@@ -5,7 +5,7 @@ import type {
   ReservationGroupInsert,
   ReservationGroupRow,
   ReservationGroupUpdate,
-} from "./types";
+} from "@bcc/scheduler/products/types";
 
 // Repository for the admin-owned `reservation_groups` table (spec §5/§9). One
 // group → many `reservations` rows made together. Create the group first, then

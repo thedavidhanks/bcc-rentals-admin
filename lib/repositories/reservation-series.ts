@@ -1,7 +1,10 @@
 import "server-only";
 
 import { executor, type Queryable } from "./shared";
-import type { ReservationSeriesInsert, ReservationSeriesRow } from "./types";
+import type {
+  ReservationSeriesInsert,
+  ReservationSeriesRow,
+} from "@bcc/scheduler/products/types";
 
 // Repository for the admin-owned `reservation_series` table (spec §5/§9). Holds
 // the recurrence rule; occurrences are materialized up-front into groups + rows

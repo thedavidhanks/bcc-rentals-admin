@@ -11,7 +11,7 @@
 //   applyCalendarFilters(bars, filters)         → CalendarBar[]       [pure]
 //   placeInWeek(bar, weekRange) per visible week row   (lib/calendar/week.ts)
 
-import type { ReservationRow, ReservationStatus } from "@/lib/repositories/types";
+import type { ReservationRow, ReservationStatus } from "@bcc/scheduler/products/types";
 
 // ---------------------------------------------------------------------------
 // CalendarBar

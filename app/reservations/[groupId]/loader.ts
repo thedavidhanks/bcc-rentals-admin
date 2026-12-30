@@ -5,7 +5,7 @@ import type {
   ReservationGroupRow,
   ReservationRow,
   ReservationSeriesRow,
-} from "@/lib/repositories/types";
+} from "@bcc/scheduler/products/types";
 
 // Read path for the Edit Reservation page (execution-plan task P6.2, spec
 // §7/§9) — Slice A. The page (Slice C) is a server component that forces

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PolicyError, validateBooking, type ItemPolicy } from "@/lib/scheduler/policy";
+import { PolicyError, validateBooking, type ItemPolicy } from "@bcc/scheduler/scheduler/policy";
 
 // A day-scoped item (no available-hours / slot constraints).
 const dayItem: ItemPolicy = {
